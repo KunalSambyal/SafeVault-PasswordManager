@@ -17,6 +17,7 @@ import { addCredential, updateCredential, getDistinctIdentities } from "../db";
 import { encryptAESGCM } from "../crypto";
 import { PasswordStrengthBar } from "../components/PasswordStrengthBar";
 import { PasswordGeneratorModal } from "../components/PasswordGeneratorModal";
+import { EyeIcon } from "../components/Icons";
 import { RootStackParamList } from "../types/navigation";
 
 type RouteProps = RouteProp<RootStackParamList, "AddEditModal">;
@@ -186,10 +187,17 @@ export function AddEditCredentialModal({
                 <TouchableOpacity
                     style={styles.maskToggle}
                     onPress={() => setIsMasked(!isMasked)}
+                    accessibilityRole="button"
+                    accessibilityLabel={
+                        isMasked ? "Show password" : "Hide password"
+                    }
                 >
-                    <Text style={styles.maskToggleText}>
-                        {isMasked ? "Show" : "Hide"}
-                    </Text>
+                    <EyeIcon
+                        open={!isMasked}
+                        color={colors.accent}
+                        backgroundColor={colors.cardBackground}
+                        size={20}
+                    />
                 </TouchableOpacity>
             </View>
 
@@ -319,11 +327,8 @@ function createStyles(colors: ThemeColors) {
             paddingHorizontal: 14,
             paddingVertical: 14,
             borderRadius: 8,
-        },
-        maskToggleText: {
-            color: colors.accent,
-            fontWeight: "600",
-            fontSize: 14,
+            justifyContent: "center",
+            alignItems: "center",
         },
         buttonRow: {
             flexDirection: "row",

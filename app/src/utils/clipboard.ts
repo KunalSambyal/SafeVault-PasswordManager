@@ -3,7 +3,6 @@ import * as Clipboard from "expo-clipboard";
 
 interface SensitiveClipboardNativeModule {
     setSensitiveStringAsync(secret: string): Promise<boolean>;
-    clearClipboardAsync(): Promise<boolean>;
 }
 
 const SensitiveClipboard =
@@ -17,16 +16,4 @@ export async function copyToClipboard(text: string): Promise<void> {
         return;
     }
     await Clipboard.setStringAsync(text);
-}
-
-export async function clearClipboard(): Promise<void> {
-    if (SensitiveClipboard?.clearClipboardAsync) {
-        await SensitiveClipboard.clearClipboardAsync();
-        return;
-    }
-    await Clipboard.setStringAsync("");
-}
-
-export function isSensitiveClipboardSupported(): boolean {
-    return !!SensitiveClipboard?.setSensitiveStringAsync;
 }

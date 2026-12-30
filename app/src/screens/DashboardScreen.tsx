@@ -21,6 +21,7 @@ import { ImportModal } from "../components/ImportModal";
 import { SettingsModal } from "../components/SettingsModal";
 import { HelpCenterModal } from "../components/HelpCenterModal";
 import { SortModal } from "../components/SortModal";
+import { CloseIcon } from "../components/Icons";
 import {
     getAppSettings,
     saveAppSettings,
@@ -355,13 +356,26 @@ export function DashboardScreen({
             )}
 
             <View style={styles.controlsRow}>
-                <TextInput
-                    style={styles.searchBar}
-                    placeholder="Filter accounts..."
-                    placeholderTextColor={colors.textMuted}
-                    value={search}
-                    onChangeText={setSearch}
-                />
+                <View style={styles.searchContainer}>
+                    <TextInput
+                        style={styles.searchBar}
+                        placeholder="Filter accounts..."
+                        placeholderTextColor={colors.textMuted}
+                        value={search}
+                        onChangeText={setSearch}
+                    />
+                    {search.length > 0 && (
+                        <TouchableOpacity
+                            style={styles.clearSearchButton}
+                            onPress={() => setSearch("")}
+                            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                            accessibilityRole="button"
+                            accessibilityLabel="Clear search"
+                        >
+                            <CloseIcon color={colors.textMuted} size={13} />
+                        </TouchableOpacity>
+                    )}
+                </View>
 
                 <TouchableOpacity
                     style={styles.controlButton}
@@ -578,16 +592,27 @@ function createStyles(colors: ThemeColors) {
             gap: 8,
             marginBottom: 16,
         },
-        searchBar: {
+        searchContainer: {
             flex: 1,
+            flexDirection: "row",
+            alignItems: "center",
             backgroundColor: colors.inputBackground,
             borderColor: colors.surfaceBorder,
             borderWidth: 1,
             borderRadius: 8,
+        },
+        searchBar: {
+            flex: 1,
             paddingHorizontal: 14,
             paddingVertical: 10,
             color: colors.textPrimary,
             fontSize: 15,
+        },
+        clearSearchButton: {
+            paddingHorizontal: 12,
+            paddingVertical: 10,
+            justifyContent: "center",
+            alignItems: "center",
         },
         controlButton: {
             backgroundColor: colors.cardBackground,

@@ -397,7 +397,7 @@ export function SidebarDrawer({
                                     Release Channel
                                 </Text>
                                 <Text style={styles.infoTextMuted}>
-                                    Current Version (v1.2.2)
+                                    Current Version (v1.3.0)
                                 </Text>
                                 <Text style={styles.infoTextMuted}>
                                     Download latest updates or check for new

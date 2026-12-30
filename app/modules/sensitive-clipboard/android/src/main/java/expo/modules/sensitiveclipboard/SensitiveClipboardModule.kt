@@ -29,15 +29,6 @@ class SensitiveClipboardModule : Module() {
       clipboardManager.setPrimaryClip(clip)
       return@AsyncFunction true
     }
-
-    AsyncFunction("clearClipboardAsync") {
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-        clipboardManager.clearPrimaryClip()
-      } else {
-        clipboardManager.setPrimaryClip(ClipData.newPlainText("", ""))
-      }
-      return@AsyncFunction true
-    }
   }
 
   private val context: Context

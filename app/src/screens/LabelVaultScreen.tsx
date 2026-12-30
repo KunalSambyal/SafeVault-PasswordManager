@@ -6,6 +6,8 @@ import {
     TouchableOpacity,
     StyleSheet,
     Alert,
+    Platform,
+    ToastAndroid,
 } from "react-native";
 import { RouteProp, useFocusEffect } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -253,7 +255,12 @@ export function LabelVaultScreen({
             );
 
             await copyToClipboard(plaintext);
-            Alert.alert("Copied", "Password copied to clipboard.");
+            // Android 13+ already shows the system clipboard preview pill.
+            if (Platform.OS === "android" && Number(Platform.Version) < 33) {
+                ToastAndroid.show("Password copied.", ToastAndroid.SHORT);
+            } else if (Platform.OS !== "android") {
+                Alert.alert("Copied", "Password copied to clipboard.");
+            }
         } catch {
             Alert.alert("Error", "Failed to copy password.");
         }

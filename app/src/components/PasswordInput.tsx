@@ -10,6 +10,7 @@ import {
     TextStyle,
 } from "react-native";
 import { useTheme } from "../theme/ThemeContext";
+import { EyeIcon } from "./Icons";
 
 interface PasswordInputProps {
     value: string;
@@ -75,15 +76,17 @@ export function PasswordInput({
                     style={styles.toggleButton}
                     onPress={() => setIsVisible(!isVisible)}
                     hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+                    accessibilityRole="button"
+                    accessibilityLabel={
+                        isVisible ? "Hide password" : "Show password"
+                    }
                 >
-                    <Text
-                        style={[
-                            styles.toggleText,
-                            { color: colors.textSecondary },
-                        ]}
-                    >
-                        {isVisible ? "Hide" : "Show"}
-                    </Text>
+                    <EyeIcon
+                        open={isVisible}
+                        color={colors.textSecondary}
+                        backgroundColor={colors.inputBackground}
+                        size={20}
+                    />
                 </TouchableOpacity>
             </View>
             {spaceAttempted ? (
@@ -118,10 +121,6 @@ const styles = StyleSheet.create({
         paddingVertical: 10,
         justifyContent: "center",
         alignItems: "center",
-    },
-    toggleText: {
-        fontSize: 13,
-        fontWeight: "600",
     },
     hintText: {
         fontSize: 12,
