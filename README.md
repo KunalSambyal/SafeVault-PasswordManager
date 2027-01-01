@@ -2,6 +2,10 @@
 
 Offline Android password manager built with React Native, Expo, TypeScript, SQLite, and a small Kotlin native module. Network permissions (`INTERNET`, `ACCESS_NETWORK_STATE`) are blocked in the manifest, so everything stays on the device.
 
+## Download
+
+Download latest .apk file from [release page](https://github.com/KunalSambyal/SafeVault-PasswordManager/releases)
+
 ## Highlights
 
 - **Envelope encryption** — AES-256-GCM with a random 256-bit DEK, wrapped by PBKDF2-HMAC-SHA256 (master password) and a 12-word BIP-39 recovery phrase.
