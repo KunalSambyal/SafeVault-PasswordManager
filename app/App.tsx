@@ -32,23 +32,26 @@ function AppNavigator() {
         const subscription = AppState.addEventListener(
             "change",
             async (nextAppState: AppStateStatus) => {
+                const prevState = appState.current;
+                appState.current = nextAppState;
+
                 if (
-                    appState.current === "active" &&
+                    prevState === "active" &&
                     nextAppState.match(/inactive|background/)
                 ) {
                     if (isAutoLockPaused()) {
                         // Do not lock while system document picker or share sheet is active
                         return;
                     }
-                    backgroundTimestamp.current = Date.now();
+                    if (backgroundTimestamp.current === null) {
+                        backgroundTimestamp.current = Date.now();
+                    }
                     const settings = await getAppSettings();
-                    if (settings.autoLockTimeout === 0) {
-                        if (isUnlocked) {
-                            lockVault();
-                        }
+                    if (settings.autoLockTimeout === 0 && isUnlocked) {
+                        lockVault();
                     }
                 } else if (
-                    appState.current.match(/inactive|background/) &&
+                    prevState.match(/inactive|background/) &&
                     nextAppState === "active"
                 ) {
                     if (isAutoLockPaused()) {
@@ -61,16 +64,14 @@ function AppNavigator() {
                         const settings = await getAppSettings();
                         if (
                             settings.autoLockTimeout > 0 &&
-                            elapsedSeconds >= settings.autoLockTimeout
+                            elapsedSeconds >= settings.autoLockTimeout &&
+                            isUnlocked
                         ) {
-                            if (isUnlocked) {
-                                lockVault();
-                            }
+                            lockVault();
                         }
                         backgroundTimestamp.current = null;
                     }
                 }
-                appState.current = nextAppState;
             },
         );
 

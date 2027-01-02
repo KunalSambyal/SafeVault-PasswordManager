@@ -32,9 +32,9 @@ interface SettingsModalProps {
 
 const AUTO_LOCK_OPTIONS: { label: string; value: AutoLockTimeout }[] = [
     { label: "Immediate", value: 0 },
-    { label: "1 min", value: 60 },
-    { label: "5 min", value: 300 },
-    { label: "15 min", value: 900 },
+    { label: "15s", value: 15 },
+    { label: "30s", value: 30 },
+    { label: "60s", value: 60 },
 ];
 
 export function SettingsModal({
@@ -308,7 +308,7 @@ export function SettingsModal({
                                                         { color: colors.textPrimary },
                                                     ]}
                                                 >
-                                                    Biometric Prompt for Copy
+                                                    Biometric Prompt for Copy & View
                                                 </Text>
                                                 <Text
                                                     style={[
@@ -319,7 +319,7 @@ export function SettingsModal({
                                                         },
                                                     ]}
                                                 >
-                                                    Require biometric verification before copying passwords to clipboard
+                                                    Require biometric verification before copying or viewing passwords
                                                 </Text>
                                             </View>
                                             <Switch

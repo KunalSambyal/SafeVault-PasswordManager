@@ -208,12 +208,15 @@ export function LabelVaultScreen({
             return;
         }
 
-        const verified = await authenticateWithBiometrics(
-            `Verify identity to view ${item.label}`,
-        );
-        if (!verified) return;
-
         try {
+            const settings = await getAppSettings();
+            if (settings.requireBiometricForCopy) {
+                const verified = await authenticateWithBiometrics(
+                    `Verify identity to view ${item.label}`,
+                );
+                if (!verified) return;
+            }
+
             const plaintext = decryptAESGCM(
                 {
                     ciphertext: item.encrypted_password,

@@ -29,6 +29,11 @@ import {
 } from "../utils/settingsStore";
 import { deleteIdentitiesBatch } from "../db";
 import { authenticateWithBiometrics } from "../utils/biometrics";
+import {
+    getCredentialDraft,
+    clearCredentialDraft,
+    CredentialDraft,
+} from "../utils/credentialDraft";
 
 type NavigationProp = NativeStackNavigationProp<
     RootStackParamList,
@@ -54,6 +59,9 @@ export function DashboardScreen({
     const [pinnedIdentities, setPinnedIdentities] = useState<string[]>([]);
     const [sortOrder, setSortOrder] = useState<SortOrder>("name_asc");
     const [isSortModalOpen, setIsSortModalOpen] = useState(false);
+    const [draft, setDraft] = useState<CredentialDraft | null>(() =>
+        getCredentialDraft(),
+    );
 
     // Multi-select batch deletion
     const [isSelectionMode, setIsSelectionMode] = useState(false);
@@ -67,6 +75,7 @@ export function DashboardScreen({
         useCallback(() => {
             void loadSettings();
             void refreshIdentities();
+            setDraft(getCredentialDraft());
         }, []),
     );
 
@@ -394,6 +403,41 @@ export function DashboardScreen({
                 )}
             </View>
 
+            {!isSelectionMode && draft && (
+                <View style={styles.draftBanner}>
+                    <TouchableOpacity
+                        style={styles.draftBannerMain}
+                        onPress={() => navigation.navigate("AddEditModal", {})}
+                        accessibilityRole="button"
+                        accessibilityLabel="Resume draft"
+                    >
+                        <Text style={styles.draftBannerTitle}>
+                            Resume draft
+                        </Text>
+                        {draft.label || draft.identity ? (
+                            <Text
+                                style={styles.draftBannerSubtitle}
+                                numberOfLines={1}
+                            >
+                                {draft.label || draft.identity}
+                            </Text>
+                        ) : null}
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                        style={styles.draftDiscardButton}
+                        onPress={() => {
+                            clearCredentialDraft();
+                            setDraft(null);
+                        }}
+                        hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                        accessibilityRole="button"
+                        accessibilityLabel="Discard draft"
+                    >
+                        <CloseIcon color={colors.textMuted} size={12} />
+                    </TouchableOpacity>
+                </View>
+            )}
+
             <FlatList
                 data={sortedAndFiltered}
                 keyExtractor={(item) => item.identity}
@@ -628,6 +672,40 @@ function createStyles(colors: ThemeColors) {
             color: colors.textSecondary,
             fontSize: 13,
             fontWeight: "600",
+        },
+        draftBanner: {
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+            backgroundColor: colors.cardBackground,
+            borderColor: colors.primary,
+            borderWidth: 1,
+            borderRadius: 8,
+            paddingLeft: 14,
+            paddingRight: 8,
+            paddingVertical: 10,
+            marginBottom: 12,
+        },
+        draftBannerMain: {
+            flex: 1,
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 8,
+        },
+        draftBannerTitle: {
+            color: colors.primary,
+            fontSize: 13,
+            fontWeight: "700",
+        },
+        draftBannerSubtitle: {
+            color: colors.textSecondary,
+            fontSize: 13,
+            flexShrink: 1,
+        },
+        draftDiscardButton: {
+            padding: 6,
+            justifyContent: "center",
+            alignItems: "center",
         },
         listContent: {
             paddingBottom: 24,

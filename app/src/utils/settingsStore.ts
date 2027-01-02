@@ -1,6 +1,6 @@
 import * as SecureStore from "expo-secure-store";
 
-export type AutoLockTimeout = 0 | 60 | 300 | 900;
+export type AutoLockTimeout = 0 | 15 | 30 | 60;
 export type ThemePreference = "dark" | "light";
 export type SortOrder = "name_asc" | "name_desc" | "date_desc" | "date_asc";
 
@@ -16,7 +16,7 @@ export interface AppSettings {
 const SETTINGS_KEY = "safevault_user_settings";
 
 const DEFAULT_SETTINGS: AppSettings = {
-    autoLockTimeout: 0,
+    autoLockTimeout: 15,
     theme: "dark",
     requireBiometricForCopy: true,
     pinnedIdentities: [],
@@ -33,6 +33,8 @@ const VALID_SORT_ORDERS: SortOrder[] = [
     "date_asc",
 ];
 
+const VALID_AUTO_LOCK_TIMEOUTS: AutoLockTimeout[] = [0, 15, 30, 60];
+
 export async function getAppSettings(): Promise<AppSettings> {
     if (cachedSettings) {
         return cachedSettings;
@@ -43,10 +45,11 @@ export async function getAppSettings(): Promise<AppSettings> {
         if (stored) {
             const parsed = JSON.parse(stored);
             cachedSettings = {
-                autoLockTimeout:
-                    typeof parsed.autoLockTimeout === "number"
-                        ? parsed.autoLockTimeout
-                        : DEFAULT_SETTINGS.autoLockTimeout,
+                autoLockTimeout: VALID_AUTO_LOCK_TIMEOUTS.includes(
+                    parsed.autoLockTimeout,
+                )
+                    ? parsed.autoLockTimeout
+                    : DEFAULT_SETTINGS.autoLockTimeout,
                 theme:
                     parsed.theme === "light" || parsed.theme === "dark"
                         ? parsed.theme

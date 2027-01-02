@@ -19,6 +19,11 @@ import { PasswordStrengthBar } from "../components/PasswordStrengthBar";
 import { PasswordGeneratorModal } from "../components/PasswordGeneratorModal";
 import { EyeIcon } from "../components/Icons";
 import { RootStackParamList } from "../types/navigation";
+import {
+    getCredentialDraft,
+    setCredentialDraft,
+    clearCredentialDraft,
+} from "../utils/credentialDraft";
 
 type RouteProps = RouteProp<RootStackParamList, "AddEditModal">;
 type NavProps = NativeStackNavigationProp<RootStackParamList, "AddEditModal">;
@@ -38,9 +43,14 @@ export function AddEditCredentialModal({
     const { dek, refreshIdentities } = useVault();
     const { colors } = useTheme();
 
-    const [identity, setIdentity] = useState(initialIdentity || "");
-    const [label, setLabel] = useState(initialLabel || "");
-    const [password, setPassword] = useState("");
+    const initialDraft = !credentialId ? getCredentialDraft() : null;
+    const [identity, setIdentity] = useState(
+        initialIdentity || initialDraft?.identity || "",
+    );
+    const [label, setLabel] = useState(
+        initialLabel || initialDraft?.label || "",
+    );
+    const [password, setPassword] = useState(initialDraft?.password || "");
     const [isMasked, setIsMasked] = useState(true);
     const [generatorVisible, setGeneratorVisible] = useState(false);
     const [existingIdentities, setExistingIdentities] = useState<string[]>([]);
@@ -58,6 +68,15 @@ export function AddEditCredentialModal({
             isMounted = false;
         };
     }, []);
+
+    useEffect(() => {
+        if (credentialId) return;
+        if (!identity && !label && !password) {
+            clearCredentialDraft();
+            return;
+        }
+        setCredentialDraft({ identity, label, password });
+    }, [credentialId, identity, label, password]);
 
     const styles = useMemo(() => createStyles(colors), [colors]);
 
@@ -102,6 +121,9 @@ export function AddEditCredentialModal({
                 });
             }
 
+            if (!credentialId) {
+                clearCredentialDraft();
+            }
             await refreshIdentities();
             navigation.goBack();
         } catch {
@@ -206,7 +228,12 @@ export function AddEditCredentialModal({
             <View style={styles.buttonRow}>
                 <TouchableOpacity
                     style={styles.cancelButton}
-                    onPress={() => navigation.goBack()}
+                    onPress={() => {
+                        if (!credentialId) {
+                            clearCredentialDraft();
+                        }
+                        navigation.goBack();
+                    }}
                 >
                     <Text style={styles.cancelButtonText}>Cancel</Text>
                 </TouchableOpacity>
